@@ -1,0 +1,23 @@
+name: Android personal release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-personal-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/check.yml
+  build:
+    needs: checks
+    uses: ./.github/workflows/build.yml
+    with:
+      matrix: '{"include":[{"platform":"android","os":"ubuntu-24.04","arch":"arm64-armv7-x64"}]}'
+      release: true
+    secrets: inherit

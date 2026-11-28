@@ -30,12 +30,12 @@ jobs:
           from pathlib import Path
           build = Path('android/app/build.gradle.kts')
           source = build.read_text()
-          original = 'applicationId = "com.hentaipark.hentai_park"'
+          original = 'applicationId = "com.hentaipark.hentai_park.personal"'
           assert source.count(original) == 1
           build.write_text(source.replace(original, 'applicationId = "com.hentaipark.hentai_park.fullscreenfix"'))
           manifest = Path('android/app/src/main/AndroidManifest.xml')
           source = manifest.read_text()
-          original = 'android:label="HentaiPark"'
+          original = 'android:label="HentaiPark 自用版"'
           assert source.count(original) == 1
           manifest.write_text(source.replace(original, 'android:label="HentaiPark 全屏测试"'))
       - run: flutter build apk --debug --target-platform android-arm64
