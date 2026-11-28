@@ -1,0 +1,53 @@
+name: Android fullscreen preview
+
+on:
+  push:
+    branches: [fix/android-video-fullscreen-wakelock]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, flutter-version: '3.47.7', cache: true}
+      - run: flutter pub get
+      - run: flutter analyze --no-pub lib/ui/kit/immersive.dart
+      - name: Prepare a separate test application
+        shell: python
+        run: |
+          from pathlib import Path
+          build = Path('android/app/build.gradle.kts')
+          source = build.read_text()
+          original = 'applicationId = "com.hentaipark.hentai_park"'
+          assert source.count(original) == 1
+          build.write_text(source.replace(original, 'applicationId = "com.hentaipark.hentai_park.fullscreenfix"'))
+          manifest = Path('android/app/src/main/AndroidManifest.xml')
+          source = manifest.read_text()
+          original = 'android:label="HentaiPark"'
+          assert source.count(original) == 1
+          manifest.write_text(source.replace(original, 'android:label="HentaiPark 全屏测试"'))
+      - run: flutter build apk --debug --target-platform android-arm64
+      - name: Prepare installation file
+        run: |
+          mkdir -p test/distribution
+          cp build/app/outputs/flutter-apk/app-debug.apk test/distribution/HentaiPark-fullscreen-preview-arm64.apk
+          cd test/distribution
+          sha256sum HentaiPark-fullscreen-preview-arm64.apk > HentaiPark-fullscreen-preview-arm64.apk.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HentaiPark-fullscreen-preview-arm64
+          path: test/distribution/*
+          if-no-files-found: error
+          retention-days: 7
