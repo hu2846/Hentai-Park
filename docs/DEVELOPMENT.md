@@ -31,6 +31,10 @@ flutter doctor -v
 
 ### 构建
 
+本 fork 的 Android 应用标识为 `com.hentaipark.hentai_park.personal`，名称为“HentaiPark 自用版”，与上游应用和全屏测试版分别安装、分别保存数据。应用更新仅接受 `hu2846/Hentai-Park` 的发布页和安装包；站点插件仍沿用原来的分发渠道。首次使用需通过应用备份导入需要的数据，后续升级保持应用标识和发布证书一致，并递增 `pubspec.yaml` 的构建号。
+
+在 `main` 上手动运行 `Android personal release` 工作流，可先执行项目检查，再使用 `release` 环境构建三个架构的正式签名 APK 与 SHA-256 文件。仓库需配置下文列出的四个 Android 签名 Secrets；签名私钥及恢复密码必须另存私有备份。流程仅生成构建附件，不创建公开 Release。全屏测试工作流继续使用独立的测试应用标识。
+
 ```powershell
 flutter pub get
 flutter build apk --release --split-per-abi

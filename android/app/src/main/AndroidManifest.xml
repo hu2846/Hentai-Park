@@ -17,7 +17,7 @@
         </intent>
     </queries>
     <application
-        android:label="HentaiPark"
+        android:label="HentaiPark 自用版"
         android:usesCleartextTraffic="true"
         android:largeHeap="true"
         android:requestLegacyExternalStorage="true"
